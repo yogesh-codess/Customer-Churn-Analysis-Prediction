@@ -1,132 +1,68 @@
-# 📊 Customer Churn Analysis & Prediction
+# Customer Churn Analysis & Prediction
 
-🚀 A data-driven project to analyze customer behavior, predict churn, and generate actionable insights for improving customer retention.
+**End-to-end churn ML portfolio project** by Yogesh Andhare. Original EDA/RFM notebook is retained alongside a reproducible Python training pipeline, Streamlit app, FastAPI service, tests and CI.
 
----
+> **Dataset required:** The original notebook loads `ecommerce_customer_churn_dataset.csv`, but this CSV is not committed to GitHub. Put your authorized copy in `data/ecommerce_customer_churn_dataset.csv` before training. Historical notebook results (91.6% accuracy, 76% churn recall, 93% precision, 84% F1) **have not been reproduced or validated with the upgraded pipeline**.
 
-## 🎯 Project Objective
+## Project files
 
-The goal of this project is to identify customers who are likely to churn and understand the key factors driving customer attrition using data analysis and machine learning.
+| Path | What it does |
+|---|---|
+| `CUSTOMER_CHURN_ANALYSIS.ipynb` | Preserved original EDA, RFM analysis and original experiments |
+| `src/model.py` | Input schema, missing-value handling, categorical encoding and classifiers |
+| `src/train.py` | Train/test split, model comparison, evaluation and model saving |
+| `src/predict.py` | Shared prediction helper |
+| `app.py` | Interactive Streamlit prediction form |
+| `api/main.py` | REST API with `/health`, `/features`, `/predict`, and `/docs` |
+| `tests/test_model.py` | Basic automated tests using synthetic sample data |
+| `artifacts/` | Generated model and metrics (not committed) |
 
----
+## Run locally
 
-## 🛠️ Tech Stack
+Install Python 3.11 and execute from the repository root:
 
-* **Python** (Pandas, NumPy)
-* **Scikit-learn**
-* **Matplotlib / Seaborn**
-* **Jupyter Notebook**
+```powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+# Place ecommerce_customer_churn_dataset.csv inside data/
+.venv\Scripts\python.exe -m src.train --data data/ecommerce_customer_churn_dataset.csv
+.venv\Scripts\python.exe -m pytest -q
+.venv\Scripts\python.exe -m streamlit run app.py
+```
 
----
+The training command creates `artifacts/churn_model.joblib` and `artifacts/metrics.json`. To run the separate API:
 
+```powershell
+.venv\Scripts\python.exe -m uvicorn api.main:app --reload
+```
 
-## 🔍 Exploratory Data Analysis (EDA)
+Open http://localhost:8000/docs for interactive API documentation. Example request to `POST /predict`:
 
-Key findings from data analysis:
+```json
+{"features": {"Age": 43, "Login_Frequency": 14}}
+```
 
-* 📈 Higher **Days Since Last Purchase** → Higher churn
-* 📉 Lower **Total Purchases** → Higher churn
-* 📉 Lower **Login Frequency** → Higher churn
-* 📞 Higher **Customer Service Calls** → Higher churn
-* 💰 **Lifetime Value** showed weaker direct impact
+`GET /features` exposes all feature names and default values. Fields not supplied use training-derived median/mode defaults. Do not load untrusted joblib artifacts.
 
----
+## Model design
 
-## 🧩 Customer Segmentation (RFM)
+- Splits before preprocessing to avoid train/test leakage from imputation or categorical encoding.
+- Pipelines: median numeric imputation, standardization, most-frequent categorical imputation, one-hot encoding with unknown-category handling.
+- Compares class-weighted Logistic Regression and Random Forest.
+- Reports held-out accuracy, precision, recall, F1, ROC-AUC and average precision, plus class counts.
+- Selects by held-out F1 with recall as tie-breaker. **Important:** for publishable performance assessment, replace this preliminary selection with cross-validation/validation-set tuning and evaluate just once on a separate untouched test set.
 
-Customers were segmented based on:
+This is an educational application, **not** a deployed production service. Probability bands (Low <40%, Medium <70%, High otherwise) are illustrative and uncalibrated. The underlying dataset, feature provenance and previous performance claims still need independent verification. No claim is made that predictions cause retention improvements.
 
-* **Recency**
-* **Frequency**
-* **Monetary Value**
+## Docker (after local training)
 
-### Segments Identified:
+```bash
+docker build -t customer-churn-api .
+docker run -p 8000:8000 customer-churn-api
+```
 
-* 🔴 At Risk (~58%)
-* 🟡 Recent Customers (~22%)
-* 🟢 Loyal Customers (~17%)
-* ⭐ Best Customers (~3%)
+## Next improvements
 
----
+Add cross-validated hyperparameter tuning, a final holdout, SHAP or permutation explanations, model calibration, batch scoring, better input validation, model monitoring and deployment security.
 
-## 🤖 Model Development
-
-### 🔹 Logistic Regression (Baseline)
-
-* Accuracy: **77%**
-* Recall (Churn): **42% → 74% (after class balancing)**
-
-### 🌲 Random Forest (Final Model)
-
-* Accuracy: **91.6%**
-* Recall (Churn): **76%**
-* Precision: **93%**
-* F1 Score: **84%**
-
-✅ Selected as final model due to superior performance and better churn detection.
-
----
-
-## 🔝 Key Features Driving Churn
-
-Top factors identified:
-
-* Customer Service Calls
-* Lifetime Value
-* Cart Abandonment Rate
-* Age
-* Discount Usage Rate
-* Days Since Last Purchase
-* Engagement metrics (Login, Email, Session)
-
----
-
-## 💡 Business Insights
-
-* Customer inactivity is the strongest indicator of churn
-* Low engagement leads to higher churn probability
-* High-value customers are also at risk
-* Behavioral patterns are more important than monetary metrics
-
----
-
-## 🎯 Business Recommendations
-
-* 📩 Launch re-engagement campaigns for inactive users
-* 🎯 Personalize offers for low-frequency customers
-* 🛠 Improve customer support experience
-* 🎁 Implement loyalty programs
-* 🔔 Monitor key churn indicators
-
----
-
-## 🚀 Final Outcome
-
-* Built a high-performance churn prediction system
-* Achieved **91.6% accuracy with strong recall (76%)**
-* Enabled early identification of at-risk customers
-* Provided actionable insights for business decision-making
-
----
-
-## 🧠 Conclusion
-
-This project demonstrates how combining **data analysis, customer segmentation, and machine learning** can help businesses proactively reduce churn and improve customer retention strategies.
-
----
-
-## 📌 Future Improvements
-
-* Hyperparameter tuning
-* Use of advanced models (XGBoost)
-* Deployment as a web application
-* Real-time churn prediction system
-
----
-
-## 📎 Author
-
-**Yogesh Andhare**
-Aspiring Data Analyst | Python | SQL | Machine Learning
-
----
+**Author:** [Yogesh Andhare](https://github.com/yogesh-codess)
