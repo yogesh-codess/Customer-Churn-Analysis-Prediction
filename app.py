@@ -17,7 +17,7 @@ def model():
 try:
     bundle = model()
 except FileNotFoundError:
-    st.error("Model not found. Run python -m src.train --data data/ecommerce_customer_churn_dataset.csv first.")
+    st.error("Model not found. Run python -m src.train first.")
     st.stop()
 
 st.sidebar.header("Customer details")
@@ -26,7 +26,8 @@ for name, default in bundle["defaults"].items():
     if isinstance(default, (int, float)):
         input_values[name] = st.sidebar.number_input(name.replace("_", " "), value=float(default))
     else:
-        input_values[name] = st.sidebar.text_input(name.replace("_", " "), value=str(default))
+        options = bundle.get("categories", {}).get(name)
+        input_values[name] = st.sidebar.selectbox(name.replace("_", " "), options, index=options.index(default)) if options else st.sidebar.text_input(name.replace("_", " "), value=str(default))
 
 if st.sidebar.button("Predict churn risk", type="primary"):
     result = predict_customer(input_values, bundle)
