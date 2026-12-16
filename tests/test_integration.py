@@ -17,7 +17,7 @@ def test_real_model_api_and_dashboard():
     response = client.post("/predict", json={"features":bundle["defaults"]})
     assert response.status_code == 200
     assert 0 <= response.json()["churn_probability"] <= 1
-    at = AppTest.from_file("app.py").run(timeout=60)
+    at = AppTest.from_file(Path(__file__).resolve().parents[1] / "app.py").run(timeout=60)
     assert not at.exception
     at.sidebar.button[0].click().run(timeout=60)
     assert not at.exception
