@@ -16,6 +16,21 @@ streamlit run app.py
 
 Training automatically downloads the IBM sample if missing, cleans TotalCharges, removes customer identifiers, and encodes Churn. Five-fold stratified cross-validation selects Logistic Regression or Random Forest by F1 using training data only. The selected model is evaluated on an untouched 20% test split. Results and confusion matrix are written to artifacts/metrics.json.
 
+## Verified holdout results
+
+Measured on 16 December 2026 in [master CI run #5](https://github.com/yogesh-codess/Customer-Churn-Analysis-Prediction/actions/runs/49839188306), Python 3.11.18. Training: 5,634 rows; holdout: 1,409 rows. Logistic Regression selected by training-only CV F1 (0.6279 vs Random Forest 0.6257).
+
+| Metric | Holdout value |
+|---|---:|
+| Accuracy | 0.7381 |
+| Precision | 0.5043 |
+| Recall | 0.7834 |
+| F1 | 0.6136 |
+| ROC-AUC | 0.8413 |
+| Average precision | 0.6326 |
+
+Confusion matrix (actual rows, predicted columns; non-churn then churn): `[[747, 288], [81, 293]]`. Six tests passed with one dependency deprecation warning. Docker and live deployment were not verified. [Metrics artifact](https://github.com/yogesh-codess/Customer-Churn-Analysis-Prediction/actions/runs/49839188306/artifacts/17019368515).
+
 ## API and tests
 
 ```bash
